@@ -1,0 +1,2267 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ASTRO NEXUS: 3-STAGE MISSION</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #050814;
+      --neon-cyan: #00f0ff;
+      --neon-purple: #a855f7;
+      --neon-pink: #ff2a85;
+      --neon-emerald: #10b981;
+      --neon-amber: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-deep);
+      color: #f8fafc;
+      font-family: 'Noto Sans Thai', 'Chakra Petch', sans-serif;
+      overflow-x: hidden;
+    }
+
+    .font-cyber {
+      font-family: 'Chakra Petch', 'Noto Sans Thai', sans-serif;
+    }
+
+    /* พื้นหลังเนบิวลาและตารางไซเบอร์ */
+    .cyber-bg {
+      background:
+        radial-gradient(circle at 18% 20%, rgba(0, 240, 255, 0.14), transparent 36%),
+        radial-gradient(circle at 82% 24%, rgba(168, 85, 247, 0.16), transparent 40%),
+        radial-gradient(circle at 50% 85%, rgba(255, 42, 133, 0.11), transparent 45%),
+        linear-gradient(180deg, #040712 0%, #090f24 55%, #050814 100%);
+    }
+
+    .glass-panel {
+      background: rgba(10, 17, 38, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(0, 240, 255, 0.22);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .neon-border-cyan {
+      border: 1px solid rgba(0, 240, 255, 0.45);
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.22);
+    }
+
+    .btn-neon {
+      background: linear-gradient(135deg, #00d2ff 0%, #7c3aed 100%);
+      box-shadow: 0 6px 24px rgba(0, 210, 255, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+    }
+
+    .btn-neon:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+      box-shadow: 0 10px 28px rgba(124, 58, 237, 0.48), 0 0 18px rgba(0, 240, 255, 0.4);
+    }
+
+    .btn-neon:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    .btn-glass {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      transition: all 0.15s ease;
+    }
+
+    .btn-glass:hover {
+      background: rgba(30, 41, 59, 0.92);
+      border-color: rgba(0, 240, 255, 0.55);
+    }
+
+    .btn-glass:active {
+      transform: scale(0.96);
+    }
+
+    /* กรอบแคนวาสเกม */
+    .game-stage-shell {
+      position: relative;
+      width: 100%;
+      height: clamp(360px, 60vh, 620px);
+      min-height: 360px;
+      border-radius: 1.25rem;
+      overflow: hidden;
+      border: 1px solid rgba(0, 240, 255, 0.32);
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.75), 0 0 24px rgba(0, 240, 255, 0.14);
+      background: #040711;
+    }
+
+    @media (max-width: 640px) {
+      .game-stage-shell {
+        height: clamp(330px, 52vh, 460px);
+        border-radius: 1rem;
+      }
+    }
+
+    canvas#gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    /* ปุ่มควบคุมสัมผัส */
+    .touch-pad-btn {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1.5px solid rgba(0, 240, 255, 0.38);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(8px);
+      transition: transform 0.08s ease, background-color 0.08s ease, border-color 0.08s ease;
+    }
+
+    .touch-pad-btn.active,
+    .touch-pad-btn:active {
+      transform: scale(0.92);
+      background: rgba(0, 240, 255, 0.25);
+      border-color: #00f0ff;
+      box-shadow: 0 0 16px rgba(0, 240, 255, 0.55);
+    }
+
+    .touch-fire-btn {
+      background: linear-gradient(145deg, rgba(255, 42, 133, 0.88), rgba(147, 51, 234, 0.88));
+      border: 1.5px solid rgba(255, 180, 215, 0.65);
+      box-shadow: 0 6px 20px rgba(255, 42, 133, 0.45);
+      transition: transform 0.08s ease, filter 0.08s ease;
+    }
+
+    .touch-fire-btn.active,
+    .touch-fire-btn:active {
+      transform: scale(0.91);
+      filter: brightness(1.18);
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.75; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.03); }
+    }
+
+    .stage-banner-anim {
+      animation: pulseGlow 1.6s ease-in-out infinite;
+    }
+
+    /* สกอร์บาร์บางสำหรับหน้าสรุปผล */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.5);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(0, 240, 255, 0.35);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="cyber-bg min-h-screen flex flex-col justify-between p-2 sm:p-4 lg:p-5">
+  <!-- คอนเทนเนอร์หลัก รองรับทั้งหน้าจอขนาดกลางถึงใหญ่บน Google Sites -->
+  <div class="w-full max-w-6xl mx-auto flex flex-col gap-3 sm:gap-4 flex-1">
+
+    <!-- ส่วนหัวและ HUD สถานะภารกิจ -->
+    <header class="glass-panel rounded-2xl px-3.5 py-2.5 sm:px-5 sm:py-3 flex flex-col gap-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <!-- ชื่อเกมและป้ายด่าน -->
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-cyan-400 via-indigo-500 to-fuchsia-600 flex items-center justify-center shadow-lg shadow-cyan-500/25 shrink-0">
+            <svg class="w-5 h-5 sm:w-6 sm:h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 2L19 15H15L17 22L12 17L7 22L9 15H5L12 2Z" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="font-cyber text-base sm:text-xl font-bold tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-sky-200 to-fuchsia-300">
+                ASTRO NEXUS
+              </h1>
+              <span class="text-[11px] sm:text-xs font-semibold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">
+                3-STAGE MISSION
+              </span>
+            </div>
+            <p class="text-[11px] sm:text-xs text-slate-400 hidden sm:block">
+              ปฏิบัติการสำรวจอวกาศ สกัดกั้นโดรน และปราบ Guardian Core Boss
+            </p>
+          </div>
+        </div>
+
+        <!-- กลุ่มข้อมูลสำคัญ: ด่าน, HP, คะแนน, เวลา, ปุ่มเสียง/หยุดชั่วคราว -->
+        <div class="flex items-center flex-wrap gap-1.5 sm:gap-2.5">
+          <!-- ด่านปัจจุบัน -->
+          <div class="px-2.5 py-1.5 rounded-xl bg-slate-900/80 border border-cyan-500/30 flex items-center gap-1.5">
+            <span class="text-[11px] text-slate-400">ด่าน</span>
+            <span id="hudStage" class="font-cyber text-sm sm:text-base font-bold text-cyan-300">1/3</span>
+          </div>
+
+          <!-- พลังชีวิต (HP) -->
+          <div class="px-2.5 py-1.5 rounded-xl bg-slate-900/80 border border-rose-500/30 flex items-center gap-1" title="พลังชีวิต (HP)">
+            <span class="text-[11px] text-slate-400 mr-0.5 hidden md:inline">HP</span>
+            <div id="hudHearts" class="flex items-center gap-0.5 text-sm sm:text-base"></div>
+          </div>
+
+          <!-- คะแนนรวม -->
+          <div class="px-2.5 py-1.5 rounded-xl bg-slate-900/80 border border-purple-500/30 flex items-center gap-1.5">
+            <span class="text-[11px] text-slate-400">คะแนน</span>
+            <span id="hudScore" class="font-cyber text-sm sm:text-base font-bold text-amber-300">0</span>
+          </div>
+
+          <!-- เวลาที่ใช้ / เวลาที่เหลือของด่าน 3 -->
+          <div id="hudTimeBox" class="px-2.5 py-1.5 rounded-xl bg-slate-900/80 border border-emerald-500/30 flex items-center gap-1.5">
+            <span id="hudTimeLabel" class="text-[11px] text-slate-400">เวลา</span>
+            <span id="hudTime" class="font-cyber text-sm sm:text-base font-bold text-emerald-300">00:00</span>
+          </div>
+
+          <!-- ปุ่มเปิด/ปิดเสียง -->
+          <button id="btnSound" type="button" aria-label="เปิดหรือปิดเสียงเอฟเฟกต์"
+            class="btn-glass p-2 rounded-xl text-cyan-300 flex items-center justify-center" title="เปิด/ปิดเสียง (Web Audio)">
+            <svg id="iconSoundOn" class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
+            </svg>
+            <svg id="iconSoundOff" class="w-4 h-4 sm:w-5 sm:h-5 hidden text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z" />
+              <line x1="23" y1="9" x2="17" y2="15" stroke-linecap="round" />
+              <line x1="17" y1="9" x2="23" y2="15" stroke-linecap="round" />
+            </svg>
+          </button>
+
+          <!-- ปุ่มพักเกม -->
+          <button id="btnPause" type="button" aria-label="พักหรือเล่นต่อ"
+            class="btn-glass px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-200 hidden items-center gap-1">
+            <span id="pauseText">พักเกม</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- แถบแสดงเควสเป้าหมายปัจจุบัน -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-slate-800/90">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span id="questBadge" class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-400/35">
+            เควสหลัก
+          </span>
+          <span id="questTitle" class="text-xs sm:text-sm font-semibold text-white">
+            พร้อมรับภารกิจทั้ง 3 ด่าน
+          </span>
+          <span id="questSub" class="text-xs text-slate-400 hidden lg:inline">
+            — เก็บพลังงาน หลบสิ่งกีดขวาง สกัดโดรน และปราบ Core Boss
+          </span>
+        </div>
+
+        <!-- ความคืบหน้าเควส / หลอด HP บอส -->
+        <div class="flex items-center gap-3 min-w-[200px] sm:min-w-[260px]">
+          <div class="flex-1">
+            <div class="flex justify-between text-[11px] mb-1">
+              <span id="questProgressLabel" class="text-cyan-200 font-medium">ความคืบหน้าเควส</span>
+              <span id="questProgressValue" class="font-cyber text-cyan-300 font-bold">0%</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-slate-800/90 overflow-hidden border border-slate-700/80">
+              <div id="questProgressBar" class="h-full rounded-full bg-gradient-to-r from-cyan-400 via-sky-400 to-fuchsia-500 transition-all duration-150" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- พื้นที่เล่นเกมหลัก (Canvas + Overlay) -->
+    <main class="relative flex-1 flex flex-col justify-center">
+      <div class="game-stage-shell">
+        <canvas id="gameCanvas"></canvas>
+
+        <!-- แบนเนอร์แจ้งเตือนเปลี่ยนด่าน -->
+        <div id="stageTransitionOverlay" class="hidden absolute inset-0 z-20 pointer-events-none flex items-center justify-center p-4 bg-slate-950/55 backdrop-blur-xs">
+          <div class="glass-panel neon-border-cyan rounded-2xl px-6 py-5 text-center max-w-md stage-banner-anim">
+            <p id="transitionStageTag" class="font-cyber text-xs uppercase tracking-widest text-cyan-300 mb-1">STAGE 01</p>
+            <h2 id="transitionStageTitle" class="text-lg sm:text-2xl font-bold text-white mb-1.5">ด่านที่ 1</h2>
+            <p id="transitionStageDesc" class="text-xs sm:text-sm text-slate-300">รายละเอียดเควส</p>
+          </div>
+        </div>
+
+        <!-- หน้าจอเริ่มต้นภารกิจ (Start Screen) -->
+        <div id="startOverlay" class="absolute inset-0 z-30 flex items-center justify-center p-3 sm:p-6 bg-slate-950/78 backdrop-blur-md overflow-y-auto">
+          <div class="glass-panel rounded-2xl p-4 sm:p-7 max-w-2xl w-full my-auto border border-cyan-400/35">
+            <div class="text-center mb-4 sm:mb-5">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 text-xs font-semibold mb-2">
+                <span>CYBER SPACE ACTION • HTML5 CANVAS</span>
+              </div>
+              <h2 class="font-cyber text-2xl sm:text-4xl font-bold tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-white to-fuchsia-300">
+                ASTRO NEXUS: 3-STAGE MISSION
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-300 mt-1.5 max-w-xl mx-auto">
+                นำยานรบไซเบอร์ฝ่า 3 เควสสุดท้าทายในอวกาศ เก็บพลังงาน สกัดกั้นฝูงโดรน และโค่น Guardian Core Boss ก่อนเวลาหมด!
+              </p>
+            </div>
+
+            <!-- รายละเอียดทั้ง 3 ด่าน -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 mb-4 sm:mb-5 text-left">
+              <div class="rounded-xl bg-slate-900/80 border border-cyan-500/25 p-3">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="font-cyber text-xs font-bold text-cyan-300">ด่านที่ 1</span>
+                  <span class="text-[11px] px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-200">พลังงาน</span>
+                </div>
+                <div class="text-xs font-bold text-white mb-0.5">เก็บพลังงาน & หลบอุกกาบาต</div>
+                <p class="text-[11px] text-slate-400 leading-relaxed">
+                  เก็บ Energy Cores ให้ครบ <strong class="text-cyan-200">8 ชิ้น</strong> พร้อมหลบอุกกาบาตและทุ่นระเบิด (มี HP 3 หัวใจ)
+                </p>
+              </div>
+
+              <div class="rounded-xl bg-slate-900/80 border border-purple-500/25 p-3">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="font-cyber text-xs font-bold text-purple-300">ด่านที่ 2</span>
+                  <span class="text-[11px] px-1.5 py-0.5 rounded bg-purple-500/15 text-purple-200">สกัดกั้น</span>
+                </div>
+                <div class="text-xs font-bold text-white mb-0.5">สกัดกั้นโดรนศัตรู</div>
+                <p class="text-[11px] text-slate-400 leading-relaxed">
+                  ทำลายโดรน <strong class="text-purple-200">10 ลำ</strong> และเก็บชิปข้อมูล <strong class="text-amber-200">3 ชิ้น</strong> ยิงอัตโนมัติหรือกด Space/ปุ่มยิง
+                </p>
+              </div>
+
+              <div class="rounded-xl bg-slate-900/80 border border-pink-500/25 p-3">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="font-cyber text-xs font-bold text-pink-300">ด่านที่ 3</span>
+                  <span class="text-[11px] px-1.5 py-0.5 rounded bg-pink-500/15 text-pink-200">บอส</span>
+                </div>
+                <div class="text-xs font-bold text-white mb-0.5">พายุแม่เหล็ก & Core Boss</div>
+                <p class="text-[11px] text-slate-400 leading-relaxed">
+                  ฝ่าเขตสนามแม่เหล็กและปราบ <strong class="text-pink-200">Guardian Core Boss</strong> ให้สำเร็จก่อนหมดเวลา <strong class="text-emerald-300">75 วินาที</strong>
+                </p>
+              </div>
+            </div>
+
+            <!-- คำแนะนำการควบคุม -->
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs text-slate-300 bg-slate-900/60 border border-slate-800 rounded-xl px-3.5 py-2.5 mb-5">
+              <div class="flex items-center gap-1.5">
+                <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-cyan-300 font-mono">WASD / ลูกศร</kbd>
+                <span>บังคับทิศทาง</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-purple-300 font-mono">Space</kbd>
+                <span>ยิงเลเซอร์ / หรือเปิดยิงอัตโนมัติ</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-emerald-300 font-semibold">มือถือ/แท็บเล็ต:</span>
+                <span>ใช้ปุ่มสัมผัสหรือลากบนจอได้ทันที</span>
+              </div>
+            </div>
+
+            <!-- ปุ่มเริ่มภารกิจและโหมดยิงอัตโนมัติ -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+              <button id="btnStartMission" type="button" class="btn-neon w-full sm:w-auto px-8 py-3 rounded-xl font-bold text-sm sm:text-base text-white tracking-wide flex items-center justify-center gap-2">
+                <span>เริ่มภารกิจ (START MISSION)</span>
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                </svg>
+              </button>
+
+              <label class="btn-glass w-full sm:w-auto px-4 py-3 rounded-xl text-xs sm:text-sm text-slate-200 flex items-center justify-center gap-2 cursor-pointer">
+                <input id="chkAutoFireStart" type="checkbox" checked class="accent-cyan-400 w-4 h-4 rounded">
+                <span>ยิงอัตโนมัติในด่าน 2–3</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- หน้าจอพักเกม (Pause Overlay) -->
+        <div id="pauseOverlay" class="hidden absolute inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+          <div class="glass-panel rounded-2xl p-6 max-w-sm w-full text-center border border-cyan-400/35">
+            <h3 class="font-cyber text-2xl font-bold text-cyan-300 mb-1">PAUSED</h3>
+            <p class="text-sm text-slate-300 mb-5">พักการปฏิบัติการชั่วคราว</p>
+            <div class="flex flex-col gap-2.5">
+              <button id="btnResumeGame" type="button" class="btn-neon w-full py-2.5 rounded-xl font-bold text-sm text-white">
+                เล่นต่อทันที
+              </button>
+              <button id="btnRestartFromPause" type="button" class="btn-glass w-full py-2.5 rounded-xl font-semibold text-sm text-slate-200">
+                เริ่มภารกิจใหม่ตั้งแต่ด่าน 1
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- หน้าจอสรุปผลการเล่น (Game Summary Overlay) -->
+        <div id="summaryOverlay" class="hidden absolute inset-0 z-40 flex items-center justify-center p-2.5 sm:p-5 bg-slate-950/85 backdrop-blur-md overflow-y-auto">
+          <div class="glass-panel rounded-2xl p-4 sm:p-6 max-w-3xl w-full my-auto border border-cyan-400/40">
+            <!-- ส่วนหัวสรุปผล -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-800">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap mb-1">
+                  <span id="summaryStatusBadge" class="px-3 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
+                    ภารกิจสำเร็จครบทั้ง 3 ด่าน
+                  </span>
+                  <span id="summaryReasonText" class="text-xs text-slate-400"></span>
+                </div>
+                <h2 class="font-cyber text-xl sm:text-3xl font-bold text-white">
+                  สรุปผลการปฏิบัติการ (MISSION SUMMARY)
+                </h2>
+              </div>
+
+              <!-- ระดับ Rank S, A, B, C -->
+              <div class="flex items-center gap-3 bg-slate-900/90 border border-slate-700/80 rounded-2xl px-4 py-2 self-start sm:self-auto">
+                <div class="text-right">
+                  <div class="text-[11px] uppercase tracking-wider text-slate-400">RANK</div>
+                  <div id="summaryRankTitle" class="text-xs font-semibold text-cyan-300">ยอดเยี่ยม</div>
+                </div>
+                <div id="summaryRankLetter" class="font-cyber text-3xl sm:text-4xl font-extrabold text-amber-300 drop-shadow">
+                  S
+                </div>
+              </div>
+            </div>
+
+            <!-- การ์ดสถิติหลัก -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 my-4">
+              <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3">
+                <div class="text-[11px] text-slate-400">คะแนนรวมทั้งหมด</div>
+                <div id="sumTotalScore" class="font-cyber text-lg sm:text-2xl font-bold text-amber-300 mt-0.5">0</div>
+              </div>
+              <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3">
+                <div class="text-[11px] text-slate-400">เวลาที่ใช้ทั้งหมด</div>
+                <div id="sumTotalTime" class="font-cyber text-lg sm:text-2xl font-bold text-emerald-300 mt-0.5">00:00</div>
+              </div>
+              <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3">
+                <div class="text-[11px] text-slate-400">พลังงานที่เก็บได้</div>
+                <div id="sumEnergyCollected" class="font-cyber text-lg sm:text-2xl font-bold text-cyan-300 mt-0.5">0</div>
+              </div>
+              <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3">
+                <div class="text-[11px] text-slate-400">ศัตรูที่กำจัดได้</div>
+                <div id="sumEnemiesDestroyed" class="font-cyber text-lg sm:text-2xl font-bold text-fuchsia-300 mt-0.5">0</div>
+              </div>
+            </div>
+
+            <!-- สถิติแยกตามรายด่าน (3 ด่าน) -->
+            <div class="mb-4">
+              <h3 class="text-xs sm:text-sm font-bold text-slate-200 mb-2 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+                <span>สถิติแยกตามรายด่าน</span>
+              </h3>
+              <div id="stageBreakdownList" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+            </div>
+
+            <!-- กล่องแจ้งเตือนเมื่อคัดลอกข้อความสำเร็จ -->
+            <div id="copyFeedback" class="hidden mb-3 px-3.5 py-2 rounded-xl bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 text-xs font-medium flex items-center justify-between">
+              <span>คัดลอกสรุปผลการเล่นไปยังคลิปบอร์ดเรียบร้อยแล้ว พร้อมนำไปวางส่งงานหรือแชร์!</span>
+            </div>
+
+            <!-- ปุ่มดำเนินการ -->
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 pt-2 border-t border-slate-800">
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="btnCopySummary" type="button" class="btn-glass px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-cyan-200 flex items-center justify-center gap-2">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                    <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
+                  </svg>
+                  <span>คัดลอกสรุปผล (Copy Summary)</span>
+                </button>
+              </div>
+
+              <button id="btnPlayAgain" type="button" class="btn-neon px-6 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white flex items-center justify-center gap-2">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                <span>เล่นใหม่อีกครั้ง</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- แผงควบคุมแบบสัมผัส / ปุ่มบนหน้าจอ สำหรับมือถือและแท็บเล็ต -->
+      <div id="touchControlsBar" class="mt-2.5 sm:mt-3 glass-panel rounded-2xl px-3 py-2.5 sm:px-5 sm:py-3 flex items-center justify-between gap-3">
+        <!-- ปุ่มทิศทางซ้าย / ขวา / ขึ้น / ลง -->
+        <div class="flex items-center gap-2">
+          <button id="btnLeft" type="button" aria-label="เลื่อนซ้าย" class="touch-pad-btn w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center text-cyan-200 font-bold text-lg">
+            ◀
+          </button>
+          <div class="flex flex-col gap-1.5">
+            <button id="btnUp" type="button" aria-label="เลื่อนขึ้น" class="touch-pad-btn w-12 h-10 sm:w-14 sm:h-11 rounded-xl flex items-center justify-center text-cyan-200 font-bold text-sm">
+              ▲
+            </button>
+            <button id="btnDown" type="button" aria-label="เลื่อนลง" class="touch-pad-btn w-12 h-10 sm:w-14 sm:h-11 rounded-xl flex items-center justify-center text-cyan-200 font-bold text-sm">
+              ▼
+            </button>
+          </div>
+          <button id="btnRight" type="button" aria-label="เลื่อนขวา" class="touch-pad-btn w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center text-cyan-200 font-bold text-lg">
+            ▶
+          </button>
+        </div>
+
+        <!-- สถานะโหมดยิงตรงกลาง -->
+        <div class="hidden md:flex flex-col items-center text-center px-2">
+          <button id="btnToggleAutoFire" type="button" class="btn-glass px-3.5 py-1.5 rounded-full text-xs font-semibold text-slate-200 flex items-center gap-2">
+            <span id="autoFireDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+            <span id="autoFireLabel">ยิงอัตโนมัติ (ด่าน 2–3): เปิด</span>
+          </button>
+          <span class="text-[11px] text-slate-400 mt-1">หรือลากนิ้ว/เมาส์บนพื้นที่เกมเพื่อบังคับยาน</span>
+        </div>
+
+        <!-- ปุ่มยิงเลเซอร์ -->
+        <div class="flex items-center gap-2">
+          <button id="btnToggleAutoFireMobile" type="button" class="md:hidden btn-glass px-2.5 py-2 rounded-xl text-[11px] font-semibold text-slate-200 flex flex-col items-center leading-tight">
+            <span id="autoFireDotMobile" class="w-2 h-2 rounded-full bg-emerald-400 mb-0.5"></span>
+            <span>ออโต้</span>
+          </button>
+
+          <button id="btnFire" type="button" aria-label="ยิงเลเซอร์" class="touch-fire-btn px-5 h-12 sm:h-14 rounded-2xl flex items-center justify-center gap-1.5 font-cyber font-bold text-xs sm:text-sm text-white tracking-wider">
+            <span>FIRE</span>
+            <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M13 2L3 14h8l-1 8 10-12h-8l1-8z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    /**
+     * ASTRO NEXUS: 3-STAGE MISSION
+     * เกม HTML5 แนวอวกาศ/ไซเบอร์ผจญภัย 3 ด่านต่อเนื่อง
+     * ออกแบบให้ทำงานได้สมบูรณ์ในไฟล์เดียว รองรับคีย์บอร์ด + สัมผัส/เมาส์ + เสียง Web Audio API
+     */
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. ระบบสังเคราะห์เสียง Web Audio API (ไม่ต้องพึ่งไฟล์เสียงภายนอก)
+      // =========================================================================
+      class SoundEngine {
+        constructor() {
+          this.ctx = null;
+          this.enabled = true;
+        }
+
+        ensureContext() {
+          if (!this.enabled) return null;
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) {
+              this.ctx = new AudioCtx();
+            }
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          return this.ctx;
+        }
+
+        toggle() {
+          this.enabled = !this.enabled;
+          if (this.enabled) {
+            this.ensureContext();
+            this.playUiClick();
+          }
+          return this.enabled;
+        }
+
+        playUiClick() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(840, now + 0.07);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        }
+
+        playLaser() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(920, now);
+          osc.frequency.exponentialRampToValueAtTime(210, now + 0.11);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.11);
+        }
+
+        playCollect(isChip = false) {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = isChip ? 'triangle' : 'sine';
+          const baseFreq = isChip ? 660 : 540;
+          osc.frequency.setValueAtTime(baseFreq, now);
+          osc.frequency.setValueAtTime(baseFreq * 1.35, now + 0.06);
+          osc.frequency.setValueAtTime(baseFreq * 1.65, now + 0.12);
+          gain.gain.setValueAtTime(0.11, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.2);
+        }
+
+        playExplosion(big = false) {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const duration = big ? 0.42 : 0.22;
+          const bufferSize = Math.floor(ctx.sampleRate * duration);
+          const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufferSize, 1.6);
+          }
+
+          const noise = ctx.createBufferSource();
+          noise.buffer = buffer;
+
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(big ? 520 : 880, now);
+          filter.frequency.exponentialRampToValueAtTime(85, now + duration);
+
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(big ? 0.22 : 0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+          noise.connect(filter);
+          filter.connect(gain);
+          gain.connect(ctx.destination);
+          noise.start(now);
+        }
+
+        playHit() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(210, now);
+          osc.frequency.linearRampToValueAtTime(85, now + 0.18);
+          gain.gain.setValueAtTime(0.11, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.19);
+        }
+
+        playStageClear() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            const t = now + idx * 0.09;
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.11, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.24);
+          });
+        }
+      }
+
+      const sound = new SoundEngine();
+
+      // =========================================================================
+      // 2. ข้อมูลเควสทั้ง 3 ด่านและตัวแปรสถานะเกม
+      // =========================================================================
+      const STAGE_CONFIGS = [
+        {
+          stage: 1,
+          tag: 'STAGE 01 • ENERGY SECTOR',
+          name: 'ด่านที่ 1: เก็บพลังงาน & หลบอุกกาบาต',
+          shortName: 'ด่าน 1: พลังงาน & อุกกาบาต',
+          goalText: 'เก็บ Energy Cores ให้ครบ 8 ชิ้น และหลบอุกกาบาต/ทุ่นระเบิด',
+          targetEnergy: 8
+        },
+        {
+          stage: 2,
+          tag: 'STAGE 02 • DRONE INTERCEPT',
+          name: 'ด่านที่ 2: สกัดกั้นโดรนศัตรู',
+          shortName: 'ด่าน 2: สกัดกั้นโดรน',
+          goalText: 'ทำลายโดรนศัตรู 10 ลำ และเก็บชิปข้อมูล 3 ชิ้น',
+          targetDrones: 10,
+          targetChips: 3
+        },
+        {
+          stage: 3,
+          tag: 'STAGE 03 • MAGNETIC CORE BOSS',
+          name: 'ด่านที่ 3: ฝ่าพายุแม่เหล็ก & ปราบ Core Boss',
+          shortName: 'ด่าน 3: Core Boss',
+          goalText: 'ฝ่าเขตสนามแม่เหล็กและปราบ Guardian Core Boss ก่อนหมดเวลา 75 วิ',
+          bossMaxHp: 45,
+          timeLimit: 75
+        }
+      ];
+
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+
+      // อ้างอิงองค์ประกอบ UI
+      const ui = {
+        hudStage: document.getElementById('hudStage'),
+        hudHearts: document.getElementById('hudHearts'),
+        hudScore: document.getElementById('hudScore'),
+        hudTimeBox: document.getElementById('hudTimeBox'),
+        hudTimeLabel: document.getElementById('hudTimeLabel'),
+        hudTime: document.getElementById('hudTime'),
+        questBadge: document.getElementById('questBadge'),
+        questTitle: document.getElementById('questTitle'),
+        questSub: document.getElementById('questSub'),
+        questProgressLabel: document.getElementById('questProgressLabel'),
+        questProgressValue: document.getElementById('questProgressValue'),
+        questProgressBar: document.getElementById('questProgressBar'),
+
+        btnSound: document.getElementById('btnSound'),
+        iconSoundOn: document.getElementById('iconSoundOn'),
+        iconSoundOff: document.getElementById('iconSoundOff'),
+        btnPause: document.getElementById('btnPause'),
+        pauseText: document.getElementById('pauseText'),
+
+        startOverlay: document.getElementById('startOverlay'),
+        pauseOverlay: document.getElementById('pauseOverlay'),
+        summaryOverlay: document.getElementById('summaryOverlay'),
+        stageTransitionOverlay: document.getElementById('stageTransitionOverlay'),
+        transitionStageTag: document.getElementById('transitionStageTag'),
+        transitionStageTitle: document.getElementById('transitionStageTitle'),
+        transitionStageDesc: document.getElementById('transitionStageDesc'),
+
+        btnStartMission: document.getElementById('btnStartMission'),
+        chkAutoFireStart: document.getElementById('chkAutoFireStart'),
+        btnResumeGame: document.getElementById('btnResumeGame'),
+        btnRestartFromPause: document.getElementById('btnRestartFromPause'),
+        btnPlayAgain: document.getElementById('btnPlayAgain'),
+        btnCopySummary: document.getElementById('btnCopySummary'),
+        copyFeedback: document.getElementById('copyFeedback'),
+
+        btnToggleAutoFire: document.getElementById('btnToggleAutoFire'),
+        btnToggleAutoFireMobile: document.getElementById('btnToggleAutoFireMobile'),
+        autoFireDot: document.getElementById('autoFireDot'),
+        autoFireDotMobile: document.getElementById('autoFireDotMobile'),
+        autoFireLabel: document.getElementById('autoFireLabel'),
+
+        summaryStatusBadge: document.getElementById('summaryStatusBadge'),
+        summaryReasonText: document.getElementById('summaryReasonText'),
+        summaryRankLetter: document.getElementById('summaryRankLetter'),
+        summaryRankTitle: document.getElementById('summaryRankTitle'),
+        sumTotalScore: document.getElementById('sumTotalScore'),
+        sumTotalTime: document.getElementById('sumTotalTime'),
+        sumEnergyCollected: document.getElementById('sumEnergyCollected'),
+        sumEnemiesDestroyed: document.getElementById('sumEnemiesDestroyed'),
+        stageBreakdownList: document.getElementById('stageBreakdownList')
+      };
+
+      // ขนาดตรรกะของพื้นที่เล่นเกม (ปรับตามขนาดจริงของคอนเทนเนอร์)
+      let width = 960;
+      let height = 540;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      // สถานะการทำงานของเกม
+      const gameState = {
+        phase: 'START', // 'START' | 'PLAYING' | 'PAUSED' | 'ENDED'
+        stage: 1,
+        hp: 3,
+        maxHp: 3,
+        score: 0,
+        elapsedTime: 0, // เวลาที่ใช้ทั้งหมด (วินาที)
+        stage3Remaining: 75, // เวลาที่เหลือในด่าน 3
+        autoFire: true,
+        invulnTimer: 0,
+        shakeTimer: 0,
+        shakeIntensity: 0,
+        transitionTimer: 0,
+        fireCooldown: 0,
+
+        // ความคืบหน้าในด่านปัจจุบัน
+        stage1Energy: 0,
+        stage2Drones: 0,
+        stage2Chips: 0,
+
+        // สถิติสะสมรวมสำหรับหน้าสรุปผล
+        totalEnergy: 0,
+        totalChips: 0,
+        totalEnemies: 0,
+        bossDefeated: false,
+        victory: false,
+        endReason: '',
+
+        // สถิติแยกตามรายด่าน
+        stageStats: [
+          { stage: 1, name: 'ด่าน 1: พลังงาน & อุกกาบาต', completed: false, time: 0, scoreEarned: 0, detail: 'เก็บพลังงาน 0/8' },
+          { stage: 2, name: 'ด่าน 2: สกัดกั้นโดรน', completed: false, time: 0, scoreEarned: 0, detail: 'โดรน 0/10 • ชิป 0/3' },
+          { stage: 3, name: 'ด่าน 3: Core Boss', completed: false, time: 0, scoreEarned: 0, detail: 'บอสยังไม่ถูกปราบ' }
+        ],
+        currentStageStartTime: 0,
+        currentStageStartScore: 0,
+
+        // อ็อบเจกต์ในฉาก
+        player: {
+          x: 120,
+          y: 270,
+          r: 22,
+          speed: 370,
+          thrust: 0
+        },
+        boss: null,
+        bullets: [],
+        enemyBullets: [],
+        collectibles: [], // energy core หรือ data chip
+        hazards: [],      // asteroid, mine, drone
+        particles: [],
+        floatingTexts: [],
+        stars: [],
+        magneticZones: [],
+
+        // ตัวจับเวลาเกิดอ็อบเจกต์
+        spawnEnergyTimer: 0,
+        spawnHazardTimer: 0,
+        spawnDroneTimer: 0,
+        spawnChipTimer: 0,
+        spawnMagTimer: 0,
+        lastSummaryText: ''
+      };
+
+      // สถานะปุ่มควบคุม
+      const keys = {
+        up: false,
+        down: false,
+        left: false,
+        right: false,
+        fire: false
+      };
+
+      // การลากด้วยเมาส์หรือนิ้วบนแคนวาส
+      const pointerControl = {
+        active: false,
+        pointerId: null
+      };
+
+      // =========================================================================
+      // 3. การปรับขนาด Canvas แบบ Responsive และสร้างฉากดาว
+      // =========================================================================
+      function resizeCanvas() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        width = Math.max(320, Math.floor(rect.width));
+        height = Math.max(280, Math.floor(rect.height));
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        // รักษาตำแหน่งผู้เล่นให้อยู่ในกรอบเสมอเมื่อหมุนจอหรือย่อขยาย
+        gameState.player.x = Math.min(Math.max(gameState.player.x, 36), width - 36);
+        gameState.player.y = Math.min(Math.max(gameState.player.y, 36), height - 36);
+
+        if (gameState.boss) {
+          gameState.boss.x = width - Math.min(130, width * 0.17);
+          gameState.boss.y = Math.min(Math.max(gameState.boss.y, 90), height - 90);
+        }
+
+        initStars();
+      }
+
+      function initStars() {
+        const count = Math.min(95, Math.floor((width * height) / 7200));
+        gameState.stars = [];
+        for (let i = 0; i < count; i++) {
+          gameState.stars.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            size: Math.random() * 2.1 + 0.6,
+            speed: Math.random() * 75 + 25,
+            alpha: Math.random() * 0.7 + 0.25,
+            hue: Math.random() > 0.78 ? '#67e8f9' : (Math.random() > 0.85 ? '#e879f9' : '#e2e8f0')
+          });
+        }
+      }
+
+      // =========================================================================
+      // 4. ระบบเริ่มต้นเกม การเปลี่ยนด่าน และจบเกม
+      // =========================================================================
+      function formatTime(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        const mins = Math.floor(s / 60);
+        const rem = s % 60;
+        return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+      }
+
+      function resetGameState() {
+        gameState.stage = 1;
+        gameState.hp = 3;
+        gameState.maxHp = 3;
+        gameState.score = 0;
+        gameState.elapsedTime = 0;
+        gameState.stage3Remaining = STAGE_CONFIGS[2].timeLimit;
+        gameState.invulnTimer = 0;
+        gameState.shakeTimer = 0;
+        gameState.fireCooldown = 0;
+
+        gameState.stage1Energy = 0;
+        gameState.stage2Drones = 0;
+        gameState.stage2Chips = 0;
+
+        gameState.totalEnergy = 0;
+        gameState.totalChips = 0;
+        gameState.totalEnemies = 0;
+        gameState.bossDefeated = false;
+        gameState.victory = false;
+        gameState.endReason = '';
+
+        gameState.stageStats = [
+          { stage: 1, name: 'ด่าน 1: พลังงาน & อุกกาบาต', completed: false, time: 0, scoreEarned: 0, detail: 'เก็บพลังงาน 0/8' },
+          { stage: 2, name: 'ด่าน 2: สกัดกั้นโดรน', completed: false, time: 0, scoreEarned: 0, detail: 'โดรน 0/10 • ชิป 0/3' },
+          { stage: 3, name: 'ด่าน 3: Core Boss', completed: false, time: 0, scoreEarned: 0, detail: 'บอสยังไม่ถูกปราบ' }
+        ];
+
+        gameState.currentStageStartTime = 0;
+        gameState.currentStageStartScore = 0;
+
+        gameState.player.x = Math.min(130, width * 0.16);
+        gameState.player.y = height * 0.5;
+        gameState.boss = null;
+        gameState.bullets = [];
+        gameState.enemyBullets = [];
+        gameState.collectibles = [];
+        gameState.hazards = [];
+        gameState.particles = [];
+        gameState.floatingTexts = [];
+        gameState.magneticZones = [];
+
+        setupStage(1, true);
+      }
+
+      function setupStage(stageNum, isInitialStart = false) {
+        gameState.stage = stageNum;
+        gameState.currentStageStartTime = gameState.elapsedTime;
+        gameState.currentStageStartScore = gameState.score;
+
+        // ล้างกระสุนและสิ่งกีดขวางเดิมเพื่อเข้าสู่ด่านใหม่อย่างยุติธรรม
+        gameState.bullets = [];
+        gameState.enemyBullets = [];
+        gameState.hazards = [];
+        gameState.collectibles = [];
+        gameState.magneticZones = [];
+
+        const cfg = STAGE_CONFIGS[stageNum - 1];
+
+        if (stageNum === 1) {
+          gameState.stage1Energy = 0;
+          gameState.spawnEnergyTimer = 0.25;
+          gameState.spawnHazardTimer = 0.7;
+          // วางพลังงานเริ่มต้นให้เก็บได้ทันที
+          for (let i = 0; i < 3; i++) {
+            spawnCollectible('energy', width * (0.45 + i * 0.16), height * (0.25 + (i % 2) * 0.45));
+          }
+        } else if (stageNum === 2) {
+          gameState.stage2Drones = 0;
+          gameState.stage2Chips = 0;
+          gameState.spawnDroneTimer = 0.45;
+          gameState.spawnChipTimer = 1.6;
+          gameState.spawnHazardTimer = 1.6;
+          for (let i = 0; i < 3; i++) {
+            spawnDrone(width + 30 + i * 70, height * (0.22 + i * 0.28));
+          }
+        } else if (stageNum === 3) {
+          gameState.stage3Remaining = cfg.timeLimit;
+          gameState.spawnMagTimer = 1.2;
+          gameState.spawnDroneTimer = 1.8;
+          gameState.spawnEnergyTimer = 2.2;
+          gameState.boss = {
+            x: width - Math.min(130, width * 0.17),
+            y: height * 0.5,
+            r: Math.min(48, Math.max(34, Math.min(width, height) * 0.085)),
+            hp: cfg.bossMaxHp,
+            maxHp: cfg.bossMaxHp,
+            dir: 1,
+            speed: 115,
+            attackTimer: 1.3,
+            pulsePhase: 0,
+            hitFlash: 0
+          };
+          // สร้างเขตพายุสนามแม่เหล็กเริ่มต้น
+          spawnMagneticZone();
+        }
+
+        if (!isInitialStart) {
+          sound.playStageClear();
+          showStageTransition(stageNum);
+        }
+
+        updateHUD();
+      }
+
+      function showStageTransition(stageNum) {
+        const cfg = STAGE_CONFIGS[stageNum - 1];
+        ui.transitionStageTag.textContent = cfg.tag;
+        ui.transitionStageTitle.textContent = cfg.name;
+        ui.transitionStageDesc.textContent = cfg.goalText;
+        ui.stageTransitionOverlay.classList.remove('hidden');
+        gameState.transitionTimer = 1.85;
+      }
+
+      function recordStageCompletion(stageNum, completed) {
+        const stat = gameState.stageStats[stageNum - 1];
+        if (!stat) return;
+        stat.completed = completed;
+        stat.time = Math.max(0, gameState.elapsedTime - gameState.currentStageStartTime);
+        stat.scoreEarned = Math.max(0, gameState.score - gameState.currentStageStartScore);
+
+        if (stageNum === 1) {
+          stat.detail = `พลังงาน ${Math.min(gameState.stage1Energy, STAGE_CONFIGS[0].targetEnergy)}/${STAGE_CONFIGS[0].targetEnergy}`;
+        } else if (stageNum === 2) {
+          stat.detail = `โดรน ${Math.min(gameState.stage2Drones, STAGE_CONFIGS[1].targetDrones)}/${STAGE_CONFIGS[1].targetDrones} • ชิป ${Math.min(gameState.stage2Chips, STAGE_CONFIGS[1].targetChips)}/${STAGE_CONFIGS[1].targetChips}`;
+        } else if (stageNum === 3) {
+          const bossHpNow = gameState.boss ? Math.max(0, gameState.boss.hp) : 0;
+          stat.detail = gameState.bossDefeated
+            ? `ปราบ Core Boss สำเร็จ (เหลือเวลา ${Math.ceil(gameState.stage3Remaining)} วิ)`
+            : `HP บอสเหลือ ${bossHpNow}/${STAGE_CONFIGS[2].bossMaxHp}`;
+        }
+      }
+
+      function completeCurrentStageAndAdvance() {
+        const current = gameState.stage;
+        recordStageCompletion(current, true);
+
+        // โบนัสคะแนนเมื่อผ่านด่าน
+        const stageBonus = current * 250;
+        gameState.score += stageBonus;
+        addFloatingText(gameState.player.x + 20, gameState.player.y - 20, `ผ่านด่าน +${stageBonus}`, '#34d399');
+
+        if (current < 3) {
+          setupStage(current + 1, false);
+        } else {
+          // ชนะครบทั้ง 3 ด่าน
+          const timeBonus = Math.max(0, Math.floor(gameState.stage3Remaining)) * 15;
+          const hpBonus = gameState.hp * 150;
+          gameState.score += timeBonus + hpBonus;
+          gameState.victory = true;
+          gameState.endReason = `ปราบ Guardian Core Boss สำเร็จ พร้อมโบนัสเวลาและ HP (+${timeBonus + hpBonus} คะแนน)`;
+          finishGame();
+        }
+      }
+
+      function finishGame() {
+        gameState.phase = 'ENDED';
+        // บันทึกสถานะด่านปัจจุบันหากยังไม่ถูกบันทึก
+        recordStageCompletion(gameState.stage, gameState.victory);
+        ui.btnPause.classList.add('hidden');
+        ui.copyFeedback.classList.add('hidden');
+        renderSummaryScreen();
+        ui.summaryOverlay.classList.remove('hidden');
+      }
+
+      function startNewGame() {
+        sound.ensureContext();
+        sound.playUiClick();
+        gameState.autoFire = ui.chkAutoFireStart.checked;
+        syncAutoFireUI();
+        resetGameState();
+        gameState.phase = 'PLAYING';
+        ui.startOverlay.classList.add('hidden');
+        ui.pauseOverlay.classList.add('hidden');
+        ui.summaryOverlay.classList.add('hidden');
+        ui.btnPause.classList.remove('hidden');
+        ui.btnPause.classList.add('flex');
+        showStageTransition(1);
+      }
+
+      function togglePause() {
+        if (gameState.phase === 'PLAYING') {
+          sound.playUiClick();
+          gameState.phase = 'PAUSED';
+          ui.pauseText.textContent = 'เล่นต่อ';
+          ui.pauseOverlay.classList.remove('hidden');
+        } else if (gameState.phase === 'PAUSED') {
+          sound.playUiClick();
+          gameState.phase = 'PLAYING';
+          ui.pauseText.textContent = 'พักเกม';
+          ui.pauseOverlay.classList.add('hidden');
+        }
+      }
+
+      // =========================================================================
+      // 5. การสร้างอ็อบเจกต์ในเกม (พลังงาน ชิป อุกกาบาต ทุ่นระเบิด โดรน สนามแม่เหล็ก)
+      // =========================================================================
+      function spawnCollectible(type = 'energy', x = null, y = null) {
+        const posX = x !== null ? x : width + 28;
+        const posY = y !== null ? y : Math.random() * (height - 90) + 45;
+        gameState.collectibles.push({
+          type, // 'energy' | 'chip'
+          x: posX,
+          y: posY,
+          r: type === 'chip' ? 16 : 14,
+          vx: -(Math.random() * 55 + 115),
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+
+      function spawnHazard() {
+        const isMine = Math.random() > 0.58;
+        const r = isMine ? 18 : Math.random() * 14 + 18;
+        const y = Math.random() * (height - r * 2 - 30) + r + 15;
+        const speedMult = gameState.stage === 1 ? 1.0 : 1.18;
+        const vertices = [];
+        const sides = 8;
+        for (let i = 0; i < sides; i++) {
+          const angle = (i / sides) * Math.PI * 2;
+          const dist = r * (0.76 + Math.random() * 0.34);
+          vertices.push({ x: Math.cos(angle) * dist, y: Math.sin(angle) * dist });
+        }
+
+        gameState.hazards.push({
+          kind: isMine ? 'mine' : 'asteroid',
+          x: width + r + 16,
+          y,
+          r,
+          vx: -(Math.random() * 105 + 145) * speedMult,
+          vy: (Math.random() - 0.5) * 45,
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 3.2,
+          hp: isMine ? 1 : 2,
+          vertices
+        });
+      }
+
+      function spawnDrone(x = null, y = null) {
+        const r = 19;
+        const posX = x !== null ? x : width + 32;
+        const posY = y !== null ? y : Math.random() * (height - 90) + 45;
+        gameState.hazards.push({
+          kind: 'drone',
+          x: posX,
+          y: posY,
+          r,
+          vx: -(Math.random() * 70 + 125),
+          vy: 0,
+          baseY: posY,
+          phase: Math.random() * Math.PI * 2,
+          hp: 2,
+          shootTimer: Math.random() * 1.4 + 1.1
+        });
+      }
+
+      function spawnMagneticZone() {
+        const zoneW = Math.min(190, width * 0.22);
+        const zoneH = Math.min(155, height * 0.34);
+        const x = width * (0.32 + Math.random() * 0.32);
+        const y = Math.random() * (height - zoneH - 40) + 20;
+        const pullDir = Math.random() > 0.5 ? 1 : -1;
+        gameState.magneticZones.push({
+          x,
+          y,
+          w: zoneW,
+          h: zoneH,
+          vx: -42,
+          pullDir,
+          life: 6.5,
+          pulse: Math.random() * Math.PI * 2
+        });
+      }
+
+      function firePlayerBullet() {
+        if (gameState.fireCooldown > 0) return;
+        gameState.fireCooldown = 0.19;
+        const p = gameState.player;
+        gameState.bullets.push({
+          x: p.x + p.r + 6,
+          y: p.y,
+          vx: 640,
+          vy: 0,
+          r: 5,
+          dmg: 1
+        });
+        sound.playLaser();
+      }
+
+      function spawnParticles(x, y, color, count = 12, speedScale = 1) {
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = (Math.random() * 150 + 40) * speedScale;
+          gameState.particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            size: Math.random() * 3.5 + 1.5,
+            color,
+            alpha: 1,
+            life: Math.random() * 0.45 + 0.25
+          });
+        }
+      }
+
+      function addFloatingText(x, y, text, color = '#67e8f9') {
+        gameState.floatingTexts.push({
+          x,
+          y,
+          text,
+          color,
+          alpha: 1,
+          life: 0.95
+        });
+      }
+
+      function damagePlayer(reasonMsg = 'โดนโจมตี!') {
+        if (gameState.invulnTimer > 0 || gameState.phase !== 'PLAYING') return;
+        gameState.hp -= 1;
+        gameState.invulnTimer = 1.35;
+        gameState.shakeTimer = 0.28;
+        gameState.shakeIntensity = 8;
+        sound.playHit();
+        spawnParticles(gameState.player.x, gameState.player.y, '#fb7185', 18, 1.2);
+        addFloatingText(gameState.player.x, gameState.player.y - 24, reasonMsg, '#fb7185');
+        updateHUD();
+
+        if (gameState.hp <= 0) {
+          gameState.hp = 0;
+          gameState.victory = false;
+          gameState.endReason = 'พลังชีวิต (HP) ของยานหมดลงในระหว่างปฏิบัติการ';
+          finishGame();
+        }
+      }
+
+      // =========================================================================
+      // 6. ลูปอัปเดตฟิสิกส์และตรรกะแต่ละด่าน
+      // =========================================================================
+      function update(dt) {
+        // อัปเดตฉากดาวตลอดเวลา
+        for (const star of gameState.stars) {
+          star.x -= star.speed * dt;
+          if (star.x < -5) {
+            star.x = width + 5;
+            star.y = Math.random() * height;
+          }
+        }
+
+        if (gameState.phase !== 'PLAYING') return;
+
+        // ลดตัวจับเวลาแบนเนอร์เปลี่ยนด่าน
+        if (gameState.transitionTimer > 0) {
+          gameState.transitionTimer -= dt;
+          if (gameState.transitionTimer <= 0) {
+            ui.stageTransitionOverlay.classList.add('hidden');
+          }
+        }
+
+        if (gameState.invulnTimer > 0) gameState.invulnTimer -= dt;
+        if (gameState.shakeTimer > 0) gameState.shakeTimer -= dt;
+        if (gameState.fireCooldown > 0) gameState.fireCooldown -= dt;
+
+        // อัปเดตเวลาที่ใช้และเวลาที่เหลือของด่าน 3
+        gameState.elapsedTime += dt;
+        if (gameState.stage === 3) {
+          gameState.stage3Remaining -= dt;
+          if (gameState.stage3Remaining <= 0) {
+            gameState.stage3Remaining = 0;
+            gameState.victory = false;
+            gameState.endReason = 'หมดเวลา 75 วินาทีก่อนปราบ Guardian Core Boss ได้สำเร็จ';
+            finishGame();
+            return;
+          }
+        }
+
+        // เคลื่อนที่ยานผู้เล่น
+        const p = gameState.player;
+        let moveX = 0;
+        let moveY = 0;
+        if (keys.left) moveX -= 1;
+        if (keys.right) moveX += 1;
+        if (keys.up) moveY -= 1;
+        if (keys.down) moveY += 1;
+
+        if (moveX !== 0 || moveY !== 0) {
+          const len = Math.hypot(moveX, moveY);
+          moveX /= len;
+          moveY /= len;
+          p.x += moveX * p.speed * dt;
+          p.y += moveY * p.speed * dt;
+          p.thrust = Math.min(1, p.thrust + dt * 6);
+        } else {
+          p.thrust = Math.max(0, p.thrust - dt * 4);
+        }
+
+        // แรงดึงดูดจากเขตพายุสนามแม่เหล็กในด่านที่ 3
+        if (gameState.stage === 3) {
+          for (const zone of gameState.magneticZones) {
+            if (
+              p.x + p.r > zone.x &&
+              p.x - p.r < zone.x + zone.w &&
+              p.y + p.r > zone.y &&
+              p.y - p.r < zone.y + zone.h
+            ) {
+              p.y += zone.pullDir * 145 * dt;
+              p.x -= 48 * dt;
+              if (Math.random() < 0.25) {
+                spawnParticles(p.x, p.y, '#38bdf8', 1, 0.5);
+              }
+            }
+          }
+        }
+
+        // จำกัดยานให้อยู่ภายในขอบเขตหน้าจอ
+        const margin = p.r + 10;
+        p.x = Math.min(Math.max(p.x, margin), width - margin);
+        p.y = Math.min(Math.max(p.y, margin), height - margin);
+
+        // ระบบยิงเลเซอร์ (ด่าน 2 และ 3 หรือกดปุ่มยิงเองได้ทุกด่าน)
+        const shouldAutoFire = gameState.autoFire && (gameState.stage === 2 || gameState.stage === 3);
+        if (keys.fire || shouldAutoFire) {
+          firePlayerBullet();
+        }
+
+        // ตรรกะเฉพาะแต่ละด่าน
+        if (gameState.stage === 1) {
+          gameState.spawnEnergyTimer -= dt;
+          gameState.spawnHazardTimer -= dt;
+          if (gameState.spawnEnergyTimer <= 0) {
+            spawnCollectible('energy');
+            gameState.spawnEnergyTimer = 1.05;
+          }
+          if (gameState.spawnHazardTimer <= 0) {
+            spawnHazard();
+            gameState.spawnHazardTimer = 1.05;
+          }
+        } else if (gameState.stage === 2) {
+          gameState.spawnDroneTimer -= dt;
+          gameState.spawnChipTimer -= dt;
+          gameState.spawnHazardTimer -= dt;
+          if (gameState.spawnDroneTimer <= 0) {
+            spawnDrone();
+            gameState.spawnDroneTimer = 1.25;
+          }
+          if (gameState.spawnChipTimer <= 0) {
+            spawnCollectible('chip');
+            gameState.spawnChipTimer = 3.2;
+          }
+          if (gameState.spawnHazardTimer <= 0) {
+            spawnHazard();
+            gameState.spawnHazardTimer = 2.3;
+          }
+        } else if (gameState.stage === 3) {
+          updateBoss(dt);
+          gameState.spawnMagTimer -= dt;
+          gameState.spawnDroneTimer -= dt;
+          gameState.spawnEnergyTimer -= dt;
+
+          if (gameState.spawnMagTimer <= 0) {
+            if (gameState.magneticZones.length < 2) {
+              spawnMagneticZone();
+            }
+            gameState.spawnMagTimer = 4.2;
+          }
+          if (gameState.spawnDroneTimer <= 0) {
+            spawnDrone();
+            gameState.spawnDroneTimer = 2.6;
+          }
+          if (gameState.spawnEnergyTimer <= 0) {
+            spawnCollectible('energy');
+            gameState.spawnEnergyTimer = 3.6;
+          }
+        }
+
+        // อัปเดตเขตสนามแม่เหล็ก
+        for (let i = gameState.magneticZones.length - 1; i >= 0; i--) {
+          const z = gameState.magneticZones[i];
+          z.x += z.vx * dt;
+          z.life -= dt;
+          z.pulse += dt * 5;
+          if (z.life <= 0 || z.x + z.w < -40) {
+            gameState.magneticZones.splice(i, 1);
+          }
+        }
+
+        // อัปเดตกระสุนผู้เล่น
+        for (let i = gameState.bullets.length - 1; i >= 0; i--) {
+          const b = gameState.bullets[i];
+          b.x += b.vx * dt;
+          b.y += b.vy * dt;
+          if (b.x > width + 30) {
+            gameState.bullets.splice(i, 1);
+            continue;
+          }
+
+          // ชนบอสในด่าน 3
+          if (gameState.stage === 3 && gameState.boss) {
+            const boss = gameState.boss;
+            if (Math.hypot(b.x - boss.x, b.y - boss.y) < boss.r + b.r) {
+              boss.hp -= b.dmg;
+              boss.hitFlash = 0.08;
+              gameState.score += 20;
+              spawnParticles(b.x, b.y, '#f472b6', 6, 0.8);
+              gameState.bullets.splice(i, 1);
+
+              if (boss.hp <= 0) {
+                boss.hp = 0;
+                gameState.bossDefeated = true;
+                gameState.score += 600;
+                sound.playExplosion(true);
+                spawnParticles(boss.x, boss.y, '#f472b6', 36, 1.8);
+                spawnParticles(boss.x, boss.y, '#38bdf8', 24, 1.5);
+                addFloatingText(boss.x, boss.y, 'CORE BOSS DESTROYED!', '#fde047');
+                completeCurrentStageAndAdvance();
+                return;
+              }
+              continue;
+            }
+          }
+        }
+
+        // อัปเดตกระสุนศัตรู
+        for (let i = gameState.enemyBullets.length - 1; i >= 0; i--) {
+          const eb = gameState.enemyBullets[i];
+          eb.x += eb.vx * dt;
+          eb.y += eb.vy * dt;
+          if (eb.x < -30 || eb.x > width + 30 || eb.y < -30 || eb.y > height + 30) {
+            gameState.enemyBullets.splice(i, 1);
+            continue;
+          }
+          if (Math.hypot(eb.x - p.x, eb.y - p.y) < p.r + eb.r - 3) {
+            gameState.enemyBullets.splice(i, 1);
+            damagePlayer('ถูกยิง!');
+          }
+        }
+
+        // อัปเดตไอเทมเก็บได้ (Energy Core / Data Chip)
+        for (let i = gameState.collectibles.length - 1; i >= 0; i--) {
+          const item = gameState.collectibles[i];
+          item.x += item.vx * dt;
+          item.phase += dt * 4.5;
+          item.y += Math.sin(item.phase) * 28 * dt;
+
+          if (item.x < -40) {
+            gameState.collectibles.splice(i, 1);
+            continue;
+          }
+
+          if (Math.hypot(item.x - p.x, item.y - p.y) < p.r + item.r + 4) {
+            if (item.type === 'energy') {
+              gameState.totalEnergy += 1;
+              gameState.score += 100;
+              sound.playCollect(false);
+              spawnParticles(item.x, item.y, '#22d3ee', 12, 0.9);
+              addFloatingText(item.x, item.y - 12, '+100 พลังงาน', '#22d3ee');
+
+              if (gameState.stage === 1) {
+                gameState.stage1Energy += 1;
+                if (gameState.stage1Energy >= STAGE_CONFIGS[0].targetEnergy) {
+                  gameState.collectibles.splice(i, 1);
+                  completeCurrentStageAndAdvance();
+                  return;
+                }
+              }
+            } else if (item.type === 'chip') {
+              gameState.totalChips += 1;
+              gameState.score += 180;
+              sound.playCollect(true);
+              spawnParticles(item.x, item.y, '#fbbf24', 14, 1.0);
+              addFloatingText(item.x, item.y - 12, '+180 ชิปข้อมูล', '#fbbf24');
+
+              if (gameState.stage === 2) {
+                gameState.stage2Chips += 1;
+                checkStage2Complete();
+              }
+            }
+            gameState.collectibles.splice(i, 1);
+          }
+        }
+
+        // อัปเดตสิ่งกีดขวางและโดรนศัตรู
+        for (let i = gameState.hazards.length - 1; i >= 0; i--) {
+          const h = gameState.hazards[i];
+          if (h.kind === 'drone') {
+            h.x += h.vx * dt;
+            h.phase += dt * 3.2;
+            h.y = h.baseY + Math.sin(h.phase) * 38;
+            h.shootTimer -= dt;
+            if (h.shootTimer <= 0 && h.x < width * 0.88 && h.x > 80) {
+              h.shootTimer = 2.2;
+              const angle = Math.atan2(p.y - h.y, p.x - h.x);
+              gameState.enemyBullets.push({
+                x: h.x - 14,
+                y: h.y,
+                vx: Math.cos(angle) * 265,
+                vy: Math.sin(angle) * 265,
+                r: 5,
+                color: '#f43f5e'
+              });
+            }
+          } else {
+            h.x += h.vx * dt;
+            h.y += h.vy * dt;
+            h.rot += h.vRot * dt;
+          }
+
+          if (h.x < -70 || h.y < -70 || h.y > height + 70) {
+            gameState.hazards.splice(i, 1);
+            continue;
+          }
+
+          // ตรวจสอบกระสุนผู้เล่นชนโดรน/ทุ่นระเบิด/อุกกาบาต
+          let destroyedByBullet = false;
+          for (let j = gameState.bullets.length - 1; j >= 0; j--) {
+            const b = gameState.bullets[j];
+            if (Math.hypot(b.x - h.x, b.y - h.y) < h.r + b.r) {
+              gameState.bullets.splice(j, 1);
+              h.hp -= b.dmg;
+              spawnParticles(b.x, b.y, '#c084fc', 6, 0.7);
+              if (h.hp <= 0) {
+                destroyedByBullet = true;
+                break;
+              }
+            }
+          }
+
+          if (destroyedByBullet) {
+            const isDrone = h.kind === 'drone';
+            const pts = isDrone ? 150 : 80;
+            gameState.score += pts;
+            sound.playExplosion(false);
+            spawnParticles(h.x, h.y, isDrone ? '#e879f9' : '#fb923c', 16, 1.1);
+            addFloatingText(h.x, h.y - 10, `+${pts}`, isDrone ? '#e879f9' : '#fb923c');
+            gameState.hazards.splice(i, 1);
+
+            if (isDrone) {
+              gameState.totalEnemies += 1;
+              if (gameState.stage === 2) {
+                gameState.stage2Drones += 1;
+                if (checkStage2Complete()) return;
+              }
+            }
+            continue;
+          }
+
+          // ตรวจสอบยานผู้เล่นชนสิ่งกีดขวาง/โดรน
+          if (Math.hypot(h.x - p.x, h.y - p.y) < h.r + p.r - 4) {
+            const label = h.kind === 'drone' ? 'ชนโดรน!' : (h.kind === 'mine' ? 'ชนทุ่นระเบิด!' : 'ชนอุกกาบาต!');
+            spawnParticles(h.x, h.y, '#fb7185', 14, 1.0);
+            gameState.hazards.splice(i, 1);
+            damagePlayer(label);
+            if (gameState.phase !== 'PLAYING') return;
+          }
+        }
+
+        // อัปเดตอนุภาคและข้อความลอย
+        for (let i = gameState.particles.length - 1; i >= 0; i--) {
+          const pt = gameState.particles[i];
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          pt.life -= dt;
+          pt.alpha = Math.max(0, pt.life / 0.5);
+          if (pt.life <= 0) gameState.particles.splice(i, 1);
+        }
+
+        for (let i = gameState.floatingTexts.length - 1; i >= 0; i--) {
+          const ft = gameState.floatingTexts[i];
+          ft.y -= 34 * dt;
+          ft.life -= dt;
+          ft.alpha = Math.max(0, ft.life / 0.95);
+          if (ft.life <= 0) gameState.floatingTexts.splice(i, 1);
+        }
+
+        updateHUD();
+      }
+
+      function checkStage2Complete() {
+        const cfg = STAGE_CONFIGS[1];
+        if (gameState.stage2Drones >= cfg.targetDrones && gameState.stage2Chips >= cfg.targetChips) {
+          completeCurrentStageAndAdvance();
+          return true;
+        }
+        return false;
+      }
+
+      function updateBoss(dt) {
+        const boss = gameState.boss;
+        if (!boss) return;
+
+        boss.x = width - Math.min(130, width * 0.17);
+        boss.y += boss.dir * boss.speed * dt;
+        boss.pulsePhase += dt * 4;
+        if (boss.hitFlash > 0) boss.hitFlash -= dt;
+
+        const minY = boss.r + 24;
+        const maxY = height - boss.r - 24;
+        if (boss.y < minY) {
+          boss.y = minY;
+          boss.dir = 1;
+        } else if (boss.y > maxY) {
+          boss.y = maxY;
+          boss.dir = -1;
+        }
+
+        boss.attackTimer -= dt;
+        if (boss.attackTimer <= 0) {
+          boss.attackTimer = 1.45;
+          const p = gameState.player;
+          const baseAngle = Math.atan2(p.y - boss.y, p.x - boss.x);
+          const spread = [-0.24, 0, 0.24];
+          for (const offset of spread) {
+            const ang = baseAngle + offset;
+            gameState.enemyBullets.push({
+              x: boss.x - boss.r * 0.7,
+              y: boss.y,
+              vx: Math.cos(ang) * 290,
+              vy: Math.sin(ang) * 290,
+              r: 6.5,
+              color: '#ff2a85'
+            });
+          }
+        }
+
+        // ชนตัวบอสโดยตรง
+        const p = gameState.player;
+        if (Math.hypot(p.x - boss.x, p.y - boss.y) < p.r + boss.r - 5) {
+          damagePlayer('ชน Guardian Core Boss!');
+        }
+      }
+
+      // =========================================================================
+      // 7. การวาดกราฟิกบน Canvas (ยานไซเบอร์ พลังงาน ชิป บอส สนามแม่เหล็ก)
+      // =========================================================================
+      function draw() {
+        ctx.clearRect(0, 0, width, height);
+
+        ctx.save();
+        if (gameState.shakeTimer > 0) {
+          const sx = (Math.random() - 0.5) * gameState.shakeIntensity * 2;
+          const sy = (Math.random() - 0.5) * gameState.shakeIntensity * 2;
+          ctx.translate(sx, sy);
+        }
+
+        // วาดพื้นหลังอวกาศและตารางไซเบอร์จางๆ
+        const bgGrad = ctx.createLinearGradient(0, 0, width, height);
+        bgGrad.addColorStop(0, '#050918');
+        bgGrad.addColorStop(0.5, '#091129');
+        bgGrad.addColorStop(1, '#050814');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, width, height);
+
+        // วาดดวงดาว
+        for (const star of gameState.stars) {
+          ctx.globalAlpha = star.alpha;
+          ctx.fillStyle = star.hue;
+          ctx.beginPath();
+          ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        // วาดเขตพายุสนามแม่เหล็ก (ด่าน 3)
+        for (const z of gameState.magneticZones) {
+          ctx.save();
+          const pulseAlpha = 0.14 + Math.sin(z.pulse) * 0.05;
+          ctx.fillStyle = `rgba(56, 189, 248, ${pulseAlpha})`;
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([7, 5]);
+          ctx.beginPath();
+          ctx.roundRect(z.x, z.y, z.w, z.h, 14);
+          ctx.fill();
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = 'rgba(186, 230, 253, 0.75)';
+          ctx.font = '600 11px "Noto Sans Thai", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(z.pullDir > 0 ? '⚡ สนามแม่เหล็ก (ดึงลง)' : '⚡ สนามแม่เหล็ก (ดึงขึ้น)', z.x + z.w / 2, z.y + 18);
+          ctx.restore();
+        }
+
+        // วาดไอเทมเก็บได้ (Energy Core / Data Chip)
+        for (const item of gameState.collectibles) {
+          ctx.save();
+          ctx.translate(item.x, item.y);
+          if (item.type === 'energy') {
+            const glow = ctx.createRadialGradient(0, 0, 2, 0, 0, item.r * 1.9);
+            glow.addColorStop(0, 'rgba(34, 211, 238, 0.65)');
+            glow.addColorStop(1, 'rgba(34, 211, 238, 0)');
+            ctx.fillStyle = glow;
+            ctx.beginPath();
+            ctx.arc(0, 0, item.r * 1.9, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#06b6d4';
+            ctx.strokeStyle = '#a5f3fc';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(0, -item.r);
+            ctx.lineTo(item.r, 0);
+            ctx.lineTo(0, item.r);
+            ctx.lineTo(-item.r, 0);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#ecfeff';
+            ctx.beginPath();
+            ctx.arc(0, 0, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            // ชิปข้อมูล (Data Chip)
+            ctx.rotate(Math.sin(item.phase * 0.6) * 0.25);
+            ctx.fillStyle = '#f59e0b';
+            ctx.strokeStyle = '#fef08a';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(-item.r, -item.r * 0.8, item.r * 2, item.r * 1.6, 5);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#fef9c3';
+            ctx.font = 'bold 10px "Chakra Petch", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('CHIP', 0, 0.5);
+          }
+          ctx.restore();
+        }
+
+        // วาดสิ่งกีดขวางและโดรนศัตรู
+        for (const h of gameState.hazards) {
+          ctx.save();
+          ctx.translate(h.x, h.y);
+          if (h.kind === 'asteroid') {
+            ctx.rotate(h.rot);
+            ctx.fillStyle = '#334155';
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            h.vertices.forEach((v, idx) => {
+              if (idx === 0) ctx.moveTo(v.x, v.y);
+              else ctx.lineTo(v.x, v.y);
+            });
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          } else if (h.kind === 'mine') {
+            ctx.rotate(h.rot);
+            ctx.fillStyle = '#7f1d1d';
+            ctx.strokeStyle = '#fb7185';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(0, 0, h.r * 0.72, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // หนามทุ่นระเบิด
+            ctx.strokeStyle = '#fda4af';
+            for (let s = 0; s < 6; s++) {
+              const ang = (s / 6) * Math.PI * 2;
+              ctx.beginPath();
+              ctx.moveTo(Math.cos(ang) * h.r * 0.65, Math.sin(ang) * h.r * 0.65);
+              ctx.lineTo(Math.cos(ang) * h.r * 1.15, Math.sin(ang) * h.r * 1.15);
+              ctx.stroke();
+            }
+          } else if (h.kind === 'drone') {
+            // โดรนศัตรู
+            ctx.fillStyle = '#581c87';
+            ctx.strokeStyle = '#e879f9';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, h.r, h.r * 0.68, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // เซนเซอร์สีแดงตรงกลาง
+            ctx.fillStyle = '#ff2a85';
+            ctx.beginPath();
+            ctx.arc(-5, 0, 5.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // วาด Guardian Core Boss (ด่าน 3)
+        if (gameState.stage === 3 && gameState.boss) {
+          const boss = gameState.boss;
+          ctx.save();
+          ctx.translate(boss.x, boss.y);
+
+          const aura = ctx.createRadialGradient(0, 0, boss.r * 0.3, 0, 0, boss.r * 1.65);
+          aura.addColorStop(0, 'rgba(255, 42, 133, 0.35)');
+          aura.addColorStop(1, 'rgba(168, 85, 247, 0)');
+          ctx.fillStyle = aura;
+          ctx.beginPath();
+          ctx.arc(0, 0, boss.r * 1.65, 0, Math.PI * 2);
+          ctx.fill();
+
+          // วงแหวนหมุนรอบ Core Boss
+          ctx.save();
+          ctx.rotate(boss.pulsePhase * 0.5);
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 2.5;
+          ctx.setLineDash([12, 8]);
+          ctx.beginPath();
+          ctx.arc(0, 0, boss.r * 1.15, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+
+          // ตัวบอสหลัก
+          ctx.fillStyle = boss.hitFlash > 0 ? '#ffffff' : '#311042';
+          ctx.strokeStyle = '#ff2a85';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          for (let i = 0; i < 6; i++) {
+            const ang = (i / 6) * Math.PI * 2;
+            const bx = Math.cos(ang) * boss.r;
+            const by = Math.sin(ang) * boss.r;
+            if (i === 0) ctx.moveTo(bx, by);
+            else ctx.lineTo(bx, by);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // แกนพลังงานกลางบอส
+          ctx.fillStyle = boss.hitFlash > 0 ? '#fde047' : '#ff2a85';
+          ctx.beginPath();
+          ctx.arc(0, 0, boss.r * 0.38, 0, Math.PI * 2);
+          ctx.fill();
+
+          // แถบ HP เหนือตัวบอส
+          const barW = Math.max(76, boss.r * 1.9);
+          const barH = 8;
+          const hpRatio = Math.max(0, boss.hp / boss.maxHp);
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+          ctx.fillRect(-barW / 2, -boss.r - 24, barW, barH);
+          ctx.fillStyle = '#ff2a85';
+          ctx.fillRect(-barW / 2, -boss.r - 24, barW * hpRatio, barH);
+          ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(-barW / 2, -boss.r - 24, barW, barH);
+
+          ctx.restore();
+        }
+
+        // วาดกระสุนผู้เล่น
+        for (const b of gameState.bullets) {
+          ctx.save();
+          ctx.fillStyle = '#00f0ff';
+          ctx.shadowColor = '#00f0ff';
+          ctx.shadowBlur = 10;
+          ctx.beginPath();
+          ctx.roundRect(b.x - 10, b.y - 2.5, 20, 5, 3);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // วาดกระสุนศัตรู
+        for (const eb of gameState.enemyBullets) {
+          ctx.save();
+          ctx.fillStyle = eb.color || '#f43f5e';
+          ctx.shadowColor = eb.color || '#f43f5e';
+          ctx.shadowBlur = 8;
+          ctx.beginPath();
+          ctx.arc(eb.x, eb.y, eb.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // วาดยานผู้เล่น
+        const p = gameState.player;
+        const blinkSkip = gameState.invulnTimer > 0 && Math.floor(gameState.invulnTimer * 18) % 2 === 0;
+        if (!blinkSkip) {
+          ctx.save();
+          ctx.translate(p.x, p.y);
+
+          // เปลวไอพ่น
+          const flameLen = 14 + p.thrust * 12 + Math.sin(performance.now() * 0.03) * 4;
+          const flameGrad = ctx.createLinearGradient(-p.r, 0, -p.r - flameLen, 0);
+          flameGrad.addColorStop(0, '#00f0ff');
+          flameGrad.addColorStop(0.6, '#a855f7');
+          flameGrad.addColorStop(1, 'rgba(168, 85, 247, 0)');
+          ctx.fillStyle = flameGrad;
+          ctx.beginPath();
+          ctx.moveTo(-p.r * 0.75, -7);
+          ctx.lineTo(-p.r - flameLen, 0);
+          ctx.lineTo(-p.r * 0.75, 7);
+          ctx.closePath();
+          ctx.fill();
+
+          // ตัวลำยานไซเบอร์
+          ctx.fillStyle = '#0f172a';
+          ctx.strokeStyle = '#00f0ff';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.moveTo(p.r + 6, 0);
+          ctx.lineTo(-p.r * 0.8, -p.r * 0.78);
+          ctx.lineTo(-p.r * 0.45, 0);
+          ctx.lineTo(-p.r * 0.8, p.r * 0.78);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // ห้องนักบินเรืองแสง
+          ctx.fillStyle = '#38bdf8';
+          ctx.beginPath();
+          ctx.ellipse(2, 0, 7, 4, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.restore();
+        }
+
+        // วาดอนุภาคระเบิด/เก็บไอเทม
+        for (const pt of gameState.particles) {
+          ctx.save();
+          ctx.globalAlpha = pt.alpha;
+          ctx.fillStyle = pt.color;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // วาดข้อความคะแนนลอยขึ้น
+        for (const ft of gameState.floatingTexts) {
+          ctx.save();
+          ctx.globalAlpha = ft.alpha;
+          ctx.font = '700 13px "Noto Sans Thai", "Chakra Petch", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = ft.color;
+          ctx.fillText(ft.text, ft.x, ft.y);
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // 8. การอัปเดต HUD และหน้าสรุปผลการเล่น (Game Summary)
+      // =========================================================================
+      function updateHUD() {
+        ui.hudStage.textContent = `${gameState.stage}/3`;
+        ui.hudScore.textContent = gameState.score.toLocaleString('th-TH');
+
+        // หัวใจ HP
+        let heartsHtml = '';
+        for (let i = 0; i < gameState.maxHp; i++) {
+          heartsHtml += i < gameState.hp
+            ? '<span class="text-rose-400">♥</span>'
+            : '<span class="text-slate-600">♡</span>';
+        }
+        ui.hudHearts.innerHTML = heartsHtml;
+
+        // เวลา
+        if (gameState.stage === 3) {
+          ui.hudTimeLabel.textContent = 'เวลาเหลือ';
+          ui.hudTime.textContent = `${Math.ceil(gameState.stage3Remaining)}s`;
+          ui.hudTime.className = gameState.stage3Remaining <= 15
+            ? 'font-cyber text-sm sm:text-base font-bold text-rose-400 animate-pulse'
+            : 'font-cyber text-sm sm:text-base font-bold text-amber-300';
+        } else {
+          ui.hudTimeLabel.textContent = 'เวลา';
+          ui.hudTime.textContent = formatTime(gameState.elapsedTime);
+          ui.hudTime.className = 'font-cyber text-sm sm:text-base font-bold text-emerald-300';
+        }
+
+        // เควสและความคืบหน้า
+        const cfg = STAGE_CONFIGS[gameState.stage - 1];
+        ui.questBadge.textContent = `เควสด่าน ${gameState.stage}`;
+        ui.questTitle.textContent = cfg.name;
+        ui.questSub.textContent = `— ${cfg.goalText}`;
+
+        let pct = 0;
+        let progText = '';
+        if (gameState.stage === 1) {
+          const cur = Math.min(gameState.stage1Energy, cfg.targetEnergy);
+          pct = Math.round((cur / cfg.targetEnergy) * 100);
+          progText = `${cur}/${cfg.targetEnergy} พลังงาน (${pct}%)`;
+          ui.questProgressLabel.textContent = 'เก็บ Energy Cores';
+        } else if (gameState.stage === 2) {
+          const dCur = Math.min(gameState.stage2Drones, cfg.targetDrones);
+          const cCur = Math.min(gameState.stage2Chips, cfg.targetChips);
+          pct = Math.round(((dCur + cCur) / (cfg.targetDrones + cfg.targetChips)) * 100);
+          progText = `โดรน ${dCur}/${cfg.targetDrones} • ชิป ${cCur}/${cfg.targetChips}`;
+          ui.questProgressLabel.textContent = 'สกัดโดรน & เก็บชิป';
+        } else if (gameState.stage === 3 && gameState.boss) {
+          const bossLost = Math.max(0, gameState.boss.maxHp - gameState.boss.hp);
+          pct = Math.round((bossLost / gameState.boss.maxHp) * 100);
+          progText = `HP บอส ${Math.max(0, gameState.boss.hp)}/${gameState.boss.maxHp} (${pct}%)`;
+          ui.questProgressLabel.textContent = 'ความเสียหายต่อ Core Boss';
+        }
+
+        ui.questProgressValue.textContent = progText;
+        ui.questProgressBar.style.width = `${Math.min(100, Math.max(0, pct))}%`;
+      }
+
+      function computeRank(score, victory, hp) {
+        if (!victory) {
+          if (score >= 1600) return { letter: 'B', title: 'นักบินฝีมือดี', color: 'text-cyan-300' };
+          return { letter: 'C', title: 'ต้องฝึกฝนเพิ่มเติม', color: 'text-slate-300' };
+        }
+        if (score >= 3400 && hp >= 2) return { letter: 'S', title: 'ผู้พิทักษ์อวกาศระดับตำนาน', color: 'text-amber-300' };
+        if (score >= 2400) return { letter: 'A', title: 'ยอดเยี่ยมไร้ที่ติ', color: 'text-emerald-300' };
+        return { letter: 'B', title: 'ปฏิบัติการสำเร็จ', color: 'text-cyan-300' };
+      }
+
+      function renderSummaryScreen() {
+        const rank = computeRank(gameState.score, gameState.victory, gameState.hp);
+
+        if (gameState.victory) {
+          ui.summaryStatusBadge.textContent = 'ภารกิจสำเร็จครบทั้ง 3 ด่าน (VICTORY)';
+          ui.summaryStatusBadge.className = 'px-3 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
+        } else {
+          ui.summaryStatusBadge.textContent = 'ภารกิจไม่สำเร็จ (MISSION FAILED)';
+          ui.summaryStatusBadge.className = 'px-3 py-0.5 rounded-full text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-400/40';
+        }
+
+        ui.summaryReasonText.textContent = gameState.endReason || '';
+        ui.summaryRankLetter.textContent = rank.letter;
+        ui.summaryRankLetter.className = `font-cyber text-3xl sm:text-4xl font-extrabold drop-shadow ${rank.color}`;
+        ui.summaryRankTitle.textContent = rank.title;
+
+        ui.sumTotalScore.textContent = gameState.score.toLocaleString('th-TH');
+        ui.sumTotalTime.textContent = formatTime(gameState.elapsedTime);
+        ui.sumEnergyCollected.textContent = `${gameState.totalEnergy} ชิ้น`;
+        ui.sumEnemiesDestroyed.textContent = `${gameState.totalEnemies} ลำ`;
+
+        // สร้างการ์ดสรุปรายด่าน
+        ui.stageBreakdownList.innerHTML = gameState.stageStats.map((st) => {
+          const statusLabel = st.completed
+            ? '<span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">ผ่านด่าน</span>'
+            : '<span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">ยังไม่ผ่าน</span>';
+
+          return `
+            <div class="rounded-xl bg-slate-900/85 border border-slate-800 p-3 flex flex-col justify-between gap-1.5">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-xs font-bold text-white">${st.name}</span>
+                ${statusLabel}
+              </div>
+              <div class="text-xs text-cyan-200">${st.detail}</div>
+              <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1 border-t border-slate-800/80">
+                <span>เวลา: ${formatTime(st.time)}</span>
+                <span class="text-amber-300 font-semibold">+${st.scoreEarned.toLocaleString('th-TH')} แต้ม</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // เตรียมข้อความสรุปผลสำหรับปุ่ม Copy Summary
+        const lines = [
+          `🚀 สรุปผลการเล่นเกม ASTRO NEXUS: 3-STAGE MISSION`,
+          `สถานะ: ${gameState.victory ? 'สำเร็จครบทั้ง 3 ด่าน ✅' : 'ไม่สำเร็จ ❌'} (${gameState.endReason})`,
+          `คะแนนรวม: ${gameState.score.toLocaleString('th-TH')} คะแนน | Rank: ${rank.letter} (${rank.title})`,
+          `เวลาที่ใช้ทั้งหมด: ${formatTime(gameState.elapsedTime)} | พลังงานที่เก็บได้: ${gameState.totalEnergy} ชิ้น | ศัตรูที่กำจัดได้: ${gameState.totalEnemies} ลำ`,
+          `--- สถิติแยกตามรายด่าน ---`,
+          ...gameState.stageStats.map(
+            (s) => `• ${s.name}: ${s.completed ? 'ผ่าน' : 'ไม่ผ่าน'} | ${s.detail} | เวลา ${formatTime(s.time)} | +${s.scoreEarned} แต้ม`
+          )
+        ];
+        gameState.lastSummaryText = lines.join('\n');
+      }
+
+      function copySummaryToClipboard() {
+        const text = gameState.lastSummaryText || '';
+        if (!text) return;
+
+        // ใช้ execCommand('copy') เป็นหลักเพื่อให้ทำงานได้แม้ใน iFrame ของ Google Sites
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '-9999px';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+
+          if (ok) {
+            sound.playUiClick();
+            ui.copyFeedback.classList.remove('hidden');
+            return;
+          }
+        } catch (err) {
+          // สำรองด้วย navigator.clipboard หากจำเป็น
+        }
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => {
+            sound.playUiClick();
+            ui.copyFeedback.classList.remove('hidden');
+          }).catch(() => {});
+        }
+      }
+
+      function syncAutoFireUI() {
+        const isOn = gameState.autoFire;
+        ui.autoFireLabel.textContent = isOn ? 'ยิงอัตโนมัติ (ด่าน 2–3): เปิด' : 'ยิงอัตโนมัติ (ด่าน 2–3): ปิด';
+        ui.autoFireDot.className = `w-2.5 h-2.5 rounded-full ${isOn ? 'bg-emerald-400' : 'bg-slate-500'}`;
+        ui.autoFireDotMobile.className = `w-2 h-2 rounded-full mb-0.5 ${isOn ? 'bg-emerald-400' : 'bg-slate-500'}`;
+      }
+
+      function toggleAutoFire() {
+        sound.playUiClick();
+        gameState.autoFire = !gameState.autoFire;
+        ui.chkAutoFireStart.checked = gameState.autoFire;
+        syncAutoFireUI();
+      }
+
+      // =========================================================================
+      // 9. การรับอินพุตคีย์บอร์ด สัมผัส และเมาส์
+      // =========================================================================
+      function bindEvents() {
+        window.addEventListener('resize', resizeCanvas);
+
+        // คีย์บอร์ด
+        window.addEventListener('keydown', (e) => {
+          const code = e.code;
+          if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(code)) {
+            e.preventDefault();
+          }
+          if (code === 'ArrowUp' || code === 'KeyW') keys.up = true;
+          if (code === 'ArrowDown' || code === 'KeyS') keys.down = true;
+          if (code === 'ArrowLeft' || code === 'KeyA') keys.left = true;
+          if (code === 'ArrowRight' || code === 'KeyD') keys.right = true;
+          if (code === 'Space') keys.fire = true;
+          if (code === 'Escape' || code === 'KeyP') {
+            if (gameState.phase === 'PLAYING' || gameState.phase === 'PAUSED') {
+              togglePause();
+            }
+          }
+        });
+
+        window.addEventListener('keyup', (e) => {
+          const code = e.code;
+          if (code === 'ArrowUp' || code === 'KeyW') keys.up = false;
+          if (code === 'ArrowDown' || code === 'KeyS') keys.down = false;
+          if (code === 'ArrowLeft' || code === 'KeyA') keys.left = false;
+          if (code === 'ArrowRight' || code === 'KeyD') keys.right = false;
+          if (code === 'Space') keys.fire = false;
+        });
+
+        // ลากบังคับยานบนแคนวาส (รองรับทั้ง Touch และ Mouse)
+        const movePlayerToClientPos = (clientX, clientY) => {
+          if (gameState.phase !== 'PLAYING') return;
+          const rect = canvas.getBoundingClientRect();
+          const x = clientX - rect.left;
+          const y = clientY - rect.top;
+          const p = gameState.player;
+          p.x = Math.min(Math.max(x, p.r + 10), width - p.r - 10);
+          p.y = Math.min(Math.max(y, p.r + 10), height - p.r - 10);
+        };
+
+        canvas.addEventListener('pointerdown', (e) => {
+          sound.ensureContext();
+          pointerControl.active = true;
+          pointerControl.pointerId = e.pointerId;
+          movePlayerToClientPos(e.clientX, e.clientY);
+        });
+
+        canvas.addEventListener('pointermove', (e) => {
+          if (!pointerControl.active || pointerControl.pointerId !== e.pointerId) return;
+          movePlayerToClientPos(e.clientX, e.clientY);
+        });
+
+        const releasePointer = (e) => {
+          if (pointerControl.pointerId === e.pointerId) {
+            pointerControl.active = false;
+            pointerControl.pointerId = null;
+          }
+        };
+        canvas.addEventListener('pointerup', releasePointer);
+        canvas.addEventListener('pointercancel', releasePointer);
+
+        // ปุ่มควบคุมสัมผัสบนหน้าจอ
+        const bindHoldButton = (btnEl, keyName) => {
+          const activate = (e) => {
+            e.preventDefault();
+            sound.ensureContext();
+            keys[keyName] = true;
+            btnEl.classList.add('active');
+          };
+          const deactivate = (e) => {
+            e.preventDefault();
+            keys[keyName] = false;
+            btnEl.classList.remove('active');
+          };
+
+          btnEl.addEventListener('pointerdown', activate);
+          btnEl.addEventListener('pointerup', deactivate);
+          btnEl.addEventListener('pointerleave', deactivate);
+          btnEl.addEventListener('pointercancel', deactivate);
+        };
+
+        bindHoldButton(document.getElementById('btnUp'), 'up');
+        bindHoldButton(document.getElementById('btnDown'), 'down');
+        bindHoldButton(document.getElementById('btnLeft'), 'left');
+        bindHoldButton(document.getElementById('btnRight'), 'right');
+        bindHoldButton(document.getElementById('btnFire'), 'fire');
+
+        // ปุ่มต่างๆ บน UI
+        ui.btnStartMission.addEventListener('click', startNewGame);
+        ui.btnPlayAgain.addEventListener('click', startNewGame);
+        ui.btnRestartFromPause.addEventListener('click', startNewGame);
+        ui.btnPause.addEventListener('click', togglePause);
+        ui.btnResumeGame.addEventListener('click', togglePause);
+        ui.btnCopySummary.addEventListener('click', copySummaryToClipboard);
+        ui.btnToggleAutoFire.addEventListener('click', toggleAutoFire);
+        ui.btnToggleAutoFireMobile.addEventListener('click', toggleAutoFire);
+
+        ui.btnSound.addEventListener('click', () => {
+          const isOn = sound.toggle();
+          ui.iconSoundOn.classList.toggle('hidden', !isOn);
+          ui.iconSoundOff.classList.toggle('hidden', isOn);
+        });
+      }
+
+      // =========================================================================
+      // 10. ลูปหลักของเกม (requestAnimationFrame)
+      // =========================================================================
+      let lastTimestamp = 0;
+
+      function gameLoop(timestamp) {
+        if (!lastTimestamp) lastTimestamp = timestamp;
+        const rawDt = (timestamp - lastTimestamp) / 1000;
+        lastTimestamp = timestamp;
+        // จำกัด dt ไม่ให้กระโดดเกิน 0.05 วินาทีเมื่อสลับแท็บหรือย่อหน้าต่าง
+        const dt = Math.min(rawDt, 0.05);
+
+        update(dt);
+        draw();
+
+        requestAnimationFrame(gameLoop);
+      }
+
+      // เริ่มต้นระบบเมื่อโหลดหน้าเสร็จ
+      window.addEventListener('DOMContentLoaded', () => {
+        resizeCanvas();
+        resetGameState();
+        syncAutoFireUI();
+        bindEvents();
+        requestAnimationFrame(gameLoop);
+      });
+    })();
+  </script>
+</body>
+</html>
